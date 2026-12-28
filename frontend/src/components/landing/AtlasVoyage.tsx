@@ -650,7 +650,7 @@ function PinnedStory({ voyage }: { voyage: Voyage }) {
     beat.chapter === 0
       ? `Chapter 1 of 4: ${CHAPTERS[0]}.`
       : beat.chapter === 1
-        ? `Chapter 2 of 4: ${CHAPTERS[1]}. ${plural(voyage.total, "listing")} across ${plural(voyage.countryCount, "country", "countries")}.`
+        ? `Chapter 2 of 4: ${CHAPTERS[1]}.${voyage.total > 0 ? ` ${plural(voyage.total, "listing")} across ${plural(voyage.countryCount, "country", "countries")}.` : ""}`
         : beat.chapter === 2 && current
           ? `Chapter 3 of 4, destination ${beat.stop + 1} of ${stops.length}: ${current.label}. ${current.opportunity.title}.`
           : `Chapter 4 of 4: ${CHAPTERS[3]}.`;

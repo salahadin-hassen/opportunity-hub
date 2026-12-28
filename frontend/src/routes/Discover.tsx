@@ -15,6 +15,7 @@ import { Sheet } from "../components/ui/Sheet";
 import { EmptyState, ErrorState, Spinner } from "../components/ui/States";
 import { VERDICT_TONE, VerdictMark } from "../components/ui/Verdict";
 import { useEligibility } from "../features/eligibility";
+import { useWaking } from "../hooks/useWaking";
 import { STATUS_LONG, STATUS_ORDER, TYPE_PLURALS, countryName, deadlineInfo, plural } from "../lib/format";
 
 type Sort = "deadline" | "verdict" | "title" | "recent";
@@ -78,6 +79,7 @@ export function Discover() {
   const profile = useProfile();
   const hasProfile = Boolean(profile.data);
   const opportunities = useOpportunities();
+  const waking = useWaking(opportunities.isPending);
   const matches = useMatches();
   const matchMap = useMatchMap();
   const { run, running, progress, changedAt, stale } = useEligibility();
@@ -370,6 +372,17 @@ export function Discover() {
           )}
         </AnimatePresence>
 
+        {waking && (
+          <div role="status" className="mt-8 flex items-start gap-3 rounded-panel border border-cobalt/30 bg-cobalt-wash px-4 py-3 text-[14px] text-ink">
+            <span className="mt-0.5 shrink-0 text-cobalt">
+              <Spinner size={16} />
+            </span>
+            <p>
+              <span className="font-semibold">The server is waking up.</span> It sleeps when nobody is visiting, so the first load can take about a minute. The listings will appear here on their own.
+            </p>
+          </div>
+        )}
+
         {!filtersActive && currentPage === 1 && (opportunities.isPending || closingSoon.length > 0) && (
           <section aria-labelledby="closing-soon" className="mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -395,7 +408,9 @@ export function Discover() {
             </h2>
             <p className="num text-[13.5px] text-muted" aria-live="polite">
               {opportunities.isPending
-                ? "Loading the index"
+                ? waking
+                  ? "Waking up the server"
+                  : "Loading the index"
                 : visible.length > PAGE_SIZE
                   ? `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, visible.length)} of ${plural(visible.length, "opportunity", "opportunities")}${filtersActive ? `, from ${all.length}` : ""}`
                   : `${plural(visible.length, "opportunity", "opportunities")}${filtersActive ? ` of ${all.length}` : ""}`}

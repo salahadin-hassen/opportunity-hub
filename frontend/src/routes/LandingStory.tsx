@@ -49,7 +49,7 @@ function Direction() {
         <motion.figure ref={figure} style={reduced || !wide ? undefined : { x: tableX, rotate: tableRotate }} className={`chart-scene relative order-2 lg:order-1 ${entrance}`}>
           <ChartTable dots={dots} needleClass={inView && !reduced ? "needle-hunt" : ""} onDot={(code) => navigate(`/opportunities?where=${code}`)} className="block h-auto w-full" />
           <figcaption className="mt-3 max-w-[56ch] text-[13px] text-muted">
-            Each red mark is a country with listings in the index; larger marks hold more. Choose one to see them. {byCountry.size} countries, from {all.length} listings.
+            Each red mark is a country with listings in the index; larger marks hold more. Choose one to see them.{all.length > 0 && ` ${byCountry.size} countries, from ${all.length} listings.`}
           </figcaption>
         </motion.figure>
 
@@ -65,7 +65,7 @@ function Direction() {
               {
                 n: "I",
                 title: "Search the whole index",
-                body: `${all.length} listings you can filter by kind, place and deadline, each linked to its official page.`,
+                body: `${all.length > 0 ? `${all.length} listings` : "Listings"} you can filter by kind, place and deadline, each linked to its official page.`,
               },
               {
                 n: "II",
@@ -191,7 +191,7 @@ function Ledger() {
                       })}
                 </ul>
                 <p className="mt-5 border-t border-[var(--atlas-ink)]/25 pt-4 text-[13px] text-[#5c5a52] sm:mt-6 sm:text-[13.5px]">
-                  {all.length} listings in total, across {byCountry.size} countries, plus programs open worldwide.
+                  {all.length > 0 ? `${all.length} listings in total, across ${byCountry.size} countries, plus programs open worldwide.` : isPending ? "Reading the index…" : "The listings couldn’t load."}
                 </p>
               </LedgerPage>
               <LedgerPage side="right">
@@ -200,7 +200,7 @@ function Ledger() {
                     Open right now.<span className="sr-only"> {kind ? TYPE_PLURALS[kind] : "Everything"}</span>
                   </h3>
                   <Link to={kind ? `/opportunities?type=${kind}` : "/opportunities"} className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold decoration-1 underline-offset-4 hover:underline">
-                    All {kindCount} {kind ? TYPE_PLURALS[kind].toLowerCase() : "listings"}
+                    All {kindCount > 0 && `${kindCount} `}{kind ? TYPE_PLURALS[kind].toLowerCase() : "listings"}
                     <ArrowRight size={13} />
                   </Link>
                 </div>

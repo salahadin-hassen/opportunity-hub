@@ -4,6 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router";
 import { Page } from "../components/layout/Page";
 import { AtlasDefs, ExplorerGlobe, MapCloud, PortolanBackdrop } from "../components/landing/Atlas";
+import { useWaking } from "../hooks/useWaking";
 import { BleedGlobe, RegionChips, Stamp, useAtlas, useSceneActive, useVoyagePinned, voyageGlobe } from "../components/landing/shared";
 import { MarketingFooter, MarketingNav } from "../components/marketing/MarketingChrome";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -49,6 +50,7 @@ function StaticGlobe({ compact, beside }: { compact: boolean; beside: boolean })
 
 function Hero() {
   const { all, upcoming, byCountry, isPending } = useAtlas();
+  const waking = useWaking(isPending);
   const reduced = Boolean(useReducedMotion());
   const compact = !useMediaQuery("(min-width: 640px)");
   const wide = useMediaQuery("(min-width: 1024px)");
@@ -193,7 +195,13 @@ function Hero() {
             </Link>
           </div>
           <p className="num enter-fade mt-6 text-[12.5px] text-muted sm:mt-10 sm:text-[13px]" style={delay(0.9)}>
-            {isPending ? "Reading the index…" : `${all.length} listings · ${byCountry.size} countries · every rule quoted from its source`}
+            {all.length > 0
+              ? `${all.length} listings · ${byCountry.size} countries · every rule quoted from its source`
+              : waking
+                ? "Waking up the server, about a minute…"
+                : isPending
+                  ? "Reading the index…"
+                  : "Every rule quoted from its source"}
           </p>
         </div>
 
